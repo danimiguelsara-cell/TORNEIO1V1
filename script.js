@@ -16,7 +16,7 @@ async function verificarInscricao() {
         if (existe) {
 
             document.getElementById("mensagem").innerHTML =
-            "❌ Este navegador já realizou uma inscrição.";
+            "❌ Inscrição ja efetuada.";
 
             const botao = formulario.querySelector("button");
 
