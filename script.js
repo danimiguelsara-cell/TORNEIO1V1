@@ -1,5 +1,19 @@
 const formulario = document.getElementById("formulario");
 
+// Verifica se este navegador já fez uma inscrição
+if (localStorage.getItem("jaInscrito") === "true") {
+
+    document.getElementById("mensagem").innerHTML =
+    "❌ Este navegador já realizou uma inscrição.";
+
+    const botao = formulario.querySelector('button[type="submit"]') || formulario.querySelector("button");
+
+    if (botao) {
+        botao.disabled = true;
+    }
+
+}
+
 formulario.addEventListener("submit", async function(e) {
 
     e.preventDefault();
@@ -24,8 +38,18 @@ formulario.addEventListener("submit", async function(e) {
 
         const dados = await resposta.json();
 
+        // Marca este navegador como já inscrito
+        localStorage.setItem("jaInscrito", "true");
+
         document.getElementById("mensagem").innerHTML =
         "✅ Inscrição enviada com sucesso!";
+
+        // Desativa o botão após a inscrição
+        const botao = formulario.querySelector('button[type="submit"]') || formulario.querySelector("button");
+
+        if (botao) {
+            botao.disabled = true;
+        }
 
         formulario.reset();
 
