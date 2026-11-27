@@ -8,7 +8,10 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static("."));
 
+app.set("trust proxy", true);
+
 let inscritos = [];
+
 
 // Carregar inscritos salvos
 if (fs.existsSync("inscritos.json")) {
@@ -19,8 +22,9 @@ if (fs.existsSync("inscritos.json")) {
 
 }
 
+
 // Salvar inscritos
-function salvarInscritos() {
+function salvarInscritos(){
 
     fs.writeFileSync(
         "inscritos.json",
@@ -29,15 +33,81 @@ function salvarInscritos() {
 
 }
 
+
 // Mostrar inscritos
-app.get("/inscritos", (req, res) => {
+app.get("/inscritos", (req,res)=>{
 
     res.json(inscritos);
 
 });
 
+
+// Mostrar vagas
+app.get("/vagas", (req,res)=>{
+
+    res.json({
+
+        total: 16,
+
+        ocupadas: inscritos.length,
+
+        restantes: 16 - inscritos.length
+
+    });
+
+});
+
+
 // Fazer inscrição
-app.post("/inscricao", (req, res) => {
+app.post("/inscricao",(req,res)=>{
+
+
+    const agora = new Date();
+
+
+    // Horário de Brasília
+    const horarioBrasilia = new Date(
+        agora.toLocaleString("en-US", {
+            timeZone:"America/Sao_Paulo"
+        })
+    );
+
+
+    const fechamento = new Date(horarioBrasilia);
+
+    fechamento.setHours(15);
+    fechamento.setMinutes(30);
+    fechamento.setSeconds(0);
+
+
+
+    if(horarioBrasilia >= fechamento){
+
+        return res.status(400).json({
+
+            sucesso:false,
+
+            mensagem:"Inscrições encerradas!"
+
+        });
+
+    }
+
+
+
+    if(inscritos.length >= 16){
+
+        return res.status(400).json({
+
+            sucesso:false,
+
+            mensagem:"Todas as vagas foram preenchidas!"
+
+        });
+
+    }
+
+
 
     const {
         apelido,
@@ -45,7 +115,10 @@ app.post("/inscricao", (req, res) => {
         jogo
     } = req.body;
 
+
+
     const novoInscrito = {
+
 
         id: Date.now(),
 
@@ -55,72 +128,121 @@ app.post("/inscricao", (req, res) => {
 
         jogo
 
+
     };
+
+
 
     inscritos.push(novoInscrito);
 
+
     salvarInscritos();
 
+
+
     res.json({
-        sucesso: true,
-        id: novoInscrito.id
+
+        sucesso:true,
+
+        id:novoInscrito.id
+
     });
+
 
 });
 
+
+
 // Excluir inscrito
-app.delete("/inscritos/:id", (req, res) => {
+app.delete("/inscritos/:id",(req,res)=>{
+
 
     const id = Number(req.params.id);
 
+
+
     inscritos = inscritos.filter(
+
         jogador => jogador.id !== id
+
     );
+
+
 
     salvarInscritos();
 
+
+
     res.json({
-        sucesso: true
+
+        sucesso:true
+
     });
 
+
 });
+
+
 
 // Salvar chave
-app.post("/salvar-chave", (req, res) => {
+app.post("/salvar-chave",(req,res)=>{
+
 
     fs.writeFileSync(
+
         "chave.json",
-        JSON.stringify(req.body, null, 2)
+
+        JSON.stringify(req.body,null,2)
+
     );
 
+
     res.json({
-        sucesso: true
+
+        sucesso:true
+
     });
+
 
 });
 
-// Carregar chave
-app.get("/chave", (req, res) => {
 
-    if (fs.existsSync("chave.json")) {
+
+// Carregar chave
+app.get("/chave",(req,res)=>{
+
+
+    if(fs.existsSync("chave.json")){
+
 
         let chave = JSON.parse(
+
             fs.readFileSync("chave.json")
+
         );
+
 
         res.json(chave);
 
-    } else {
+
+    }else{
+
 
         res.json([]);
 
+
     }
+
 
 });
 
-// IMPORTANTE PARA O RENDER
-app.listen(process.env.PORT || 3000, () => {
 
-    console.log("Servidor rodando!");
+
+// Render
+app.listen(process.env.PORT || 3000,()=>{
+
+    console.log(
+        "Servidor rodando!"
+    );
 
 });
