@@ -4,7 +4,7 @@ const formulario = document.getElementById("formulario");
 if (localStorage.getItem("jaInscrito") === "true") {
 
     document.getElementById("mensagem").innerHTML =
-    "❌ Este navegador já realizou uma inscrição.";
+    "❌ Inscrição ja efetuada.";
 
     const botao = formulario.querySelector('button[type="submit"]') || formulario.querySelector("button");
 
