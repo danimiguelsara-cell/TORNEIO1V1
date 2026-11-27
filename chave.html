@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+<title>Chaveamento 1V1</title>
+
+<style>
+
+body{
+    background:#111;
+    color:white;
+    font-family:Arial;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+    color:red;
+}
+
+button{
+    background:red;
+    color:white;
+    border:0;
+    padding:10px;
+    border-radius:8px;
+    cursor:pointer;
+    margin:5px;
+}
+
+.fase{
+    background:#222;
+    padding:20px;
+    margin:20px auto;
+    max-width:600px;
+    border-radius:15px;
+}
+
+.partida{
+    background:#333;
+    padding:15px;
+    margin:10px;
+    border-radius:10px;
+    text-align:center;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<h1>🏆 Chave do Torneio 1V1</h1>
+
+
+<center>
+
+<button onclick="gerarChave()">
+🎲 Gerar Chave
+</button>
+
+
+<button onclick="proximaFase()">
+➡️ Próxima Fase
+</button>
+
+
+</center>
+
+
+<div id="resultado"></div>
+
+
+
+
+<script>
+
+
+let fases = [];
+
+
+
+
+
+function gerarChave(){
+
+
+fetch("/inscritos")
+
+.then(res => res.json())
+
+.then(jogadores => {
+
+
+if(jogadores.length < 2){
+
+alert("Precisa de pelo menos 2 jogadores");
+
+return;
+
+}
+
+
+
+jogadores.sort(()=>Math.random()-0.5);
+
+
+
+fases = [];
+
+
+
+let primeira = [];
+
+
+
+for(let i=0;i<jogadores.length;i+=2){
+
+
+primeira.push({
+
+jogador1:jogadores[i],
+
+jogador2:jogadores[i+1] || null,
+
+vencedor:null
+
+});
+
+
+}
+
+
+
+fases.push(primeira);
+
+
+mostrar();
+
+
+});
+
+
+}
+
+
+
+
+
+
+
+function mostrar(){
+
+
+let div =
+document.getElementById("resultado");
+
+
+div.innerHTML="";
+
+
+
+fases.forEach((fase,index)=>{
+
+
+div.innerHTML += 
+
+`
+
+<div class="fase">
+
+<h2>Fase ${index+1}</h2>
+
+
+${fase.map((jogo,i)=>`
+
+
+<div class="partida">
+
+
+<b>
+${jogo.jogador1.jogo}
+</b>
+
+
+<br>
+
+VS
+
+<br>
+
+
+<b>
+${jogo.jogador2 ? jogo.jogador2.jogo : "Passa direto"}
+</b>
+
+
+<br><br>
+
+
+
+<button onclick="vencer(${index},${i},0)">
+
+${jogo.jogador1.jogo}
+
+</button>
+
+
+
+${jogo.jogador2 ? 
+
+
+`
+
+<button onclick="vencer(${index},${i},1)">
+
+${jogo.jogador2.jogo}
+
+</button>
+
+`
+
+:""}
+
+
+</div>
+
+
+`).join("")}
+
+
+</div>
+
+`;
+
+
+
+});
+
+
+}
+
+
+
+
+
+
+
+function vencer(fase,jogo,numero){
+
+
+let partida =
+fases[fase][jogo];
+
+
+
+if(numero === 0){
+
+partida.vencedor =
+partida.jogador1;
+
+
+}else{
+
+
+partida.vencedor =
+partida.jogador2;
+
+
+}
+
+
+
+alert(
+"Vencedor: "+partida.vencedor.jogo
+);
+
+
+mostrar();
+
+
+}
+
+
+
+
+
+
+
+
+function proximaFase(){
+
+
+let atual =
+fases[fases.length-1];
+
+
+let vencedores=[];
+
+
+
+atual.forEach(jogo=>{
+
+
+if(jogo.vencedor){
+
+vencedores.push(jogo.vencedor);
+
+}
+
+
+});
+
+
+
+if(vencedores.length < 2){
+
+alert("Escolha todos os vencedores primeiro");
+
+return;
+
+}
+
+
+
+let nova=[];
+
+
+
+for(let i=0;i<vencedores.length;i+=2){
+
+
+nova.push({
+
+jogador1:vencedores[i],
+
+jogador2:vencedores[i+1] || null,
+
+vencedor:null
+
+});
+
+
+}
+
+
+
+fases.push(nova);
+
+
+mostrar();
+
+
+}
+
+
+
+</script>
+
+
+</body>
+
+</html>

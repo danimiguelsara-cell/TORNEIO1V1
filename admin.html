@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Painel Admin - Torneio 1V1</title>
+
+<style>
+
+body{
+    background:#0d0d0d;
+    color:white;
+    font-family:Arial;
+    padding:30px;
+}
+
+
+.caixa{
+    max-width:900px;
+    margin:auto;
+    background:#1b1b1b;
+    padding:30px;
+    border-radius:15px;
+}
+
+
+h1{
+    text-align:center;
+    color:#ff3333;
+}
+
+
+input{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    background:#292929;
+    color:white;
+    border:0;
+    border-radius:8px;
+}
+
+
+button{
+    background:#ff3333;
+    color:white;
+    border:0;
+    padding:10px 20px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+
+button:hover{
+    background:#cc0000;
+}
+
+
+table{
+    width:100%;
+    margin-top:20px;
+    border-collapse:collapse;
+}
+
+
+th{
+    background:#ff3333;
+    padding:12px;
+}
+
+
+td{
+    padding:12px;
+    text-align:center;
+    border-bottom:1px solid #333;
+}
+
+
+.esconder{
+    display:none;
+}
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="caixa" id="login">
+
+
+<h1>🔐 Login Admin</h1>
+
+
+<input 
+id="senha" 
+type="password" 
+placeholder="Digite a senha">
+
+
+<br><br>
+
+
+<button onclick="entrar()">
+Entrar
+</button>
+
+
+</div>
+
+
+
+
+
+<div class="caixa esconder" id="painel">
+
+
+<h1>🏆 TORNEIO 1V1</h1>
+
+
+<h3>
+Inscritos:
+<span id="total">0</span>
+</h3>
+
+
+<button onclick="carregar()">
+🔄 Atualizar lista
+</button>
+
+
+
+<table>
+
+
+<thead>
+
+<tr>
+
+<th>#</th>
+
+<th>Apelido</th>
+
+<th>Discord</th>
+
+<th>Stumble Cups</th>
+
+<th>Ação</th>
+
+</tr>
+
+</thead>
+
+
+<tbody id="lista">
+
+
+</tbody>
+
+
+</table>
+
+
+</div>
+
+
+
+
+
+<script>
+
+
+const senhaCorreta = "@Enzolindo99";
+
+
+
+function entrar(){
+
+
+let senha =
+document.getElementById("senha").value;
+
+
+
+if(senha === senhaCorreta){
+
+
+document.getElementById("login")
+.classList.add("esconder");
+
+
+document.getElementById("painel")
+.classList.remove("esconder");
+
+
+carregar();
+
+
+
+}else{
+
+
+alert("Senha incorreta");
+
+
+}
+
+
+}
+
+
+
+
+
+function carregar(){
+
+
+fetch("/inscritos")
+
+
+.then(res=>res.json())
+
+
+.then(dados=>{
+
+
+let lista =
+document.getElementById("lista");
+
+
+lista.innerHTML="";
+
+
+
+dados.forEach(j=>{
+
+
+lista.innerHTML += `
+
+
+<tr>
+
+
+<td>${j.id}</td>
+
+
+<td>${j.apelido || ""}</td>
+
+
+<td>${j.discord}</td>
+
+
+<td>${j.jogo}</td>
+
+
+<td>
+
+<button onclick="remover(${j.id})">
+🗑️
+</button>
+
+
+</td>
+
+
+</tr>
+
+
+`;
+
+
+});
+
+
+
+document.getElementById("total").innerHTML =
+dados.length;
+
+
+
+});
+
+
+}
+
+
+
+
+
+function remover(id){
+
+
+if(confirm("Excluir jogador?")){
+
+
+fetch("/inscritos/"+id,{
+
+method:"DELETE"
+
+})
+
+
+.then(()=>{
+
+carregar();
+
+});
+
+
+}
+
+
+
+}
+
+
+
+</script>
+
+
+</body>
+
+</html>
