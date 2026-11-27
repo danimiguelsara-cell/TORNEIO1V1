@@ -8,9 +8,7 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static("."));
 
-
 let inscritos = [];
-
 
 // Carregar inscritos salvos
 if (fs.existsSync("inscritos.json")) {
@@ -21,9 +19,8 @@ if (fs.existsSync("inscritos.json")) {
 
 }
 
-
 // Salvar inscritos
-function salvarInscritos(){
+function salvarInscritos() {
 
     fs.writeFileSync(
         "inscritos.json",
@@ -32,17 +29,15 @@ function salvarInscritos(){
 
 }
 
-
 // Mostrar inscritos
-app.get("/inscritos", (req,res)=>{
+app.get("/inscritos", (req, res) => {
 
     res.json(inscritos);
 
 });
 
-
 // Fazer inscrição
-app.post("/inscricao", (req,res)=>{
+app.post("/inscricao", (req, res) => {
 
     const {
         apelido,
@@ -50,8 +45,7 @@ app.post("/inscricao", (req,res)=>{
         jogo
     } = req.body;
 
-
-    inscritos.push({
+    const novoInscrito = {
 
         id: Date.now(),
 
@@ -61,90 +55,72 @@ app.post("/inscricao", (req,res)=>{
 
         jogo
 
-    });
+    };
 
+    inscritos.push(novoInscrito);
 
     salvarInscritos();
 
-
     res.json({
-        sucesso:true
+        sucesso: true,
+        id: novoInscrito.id
     });
 
 });
 
-
 // Excluir inscrito
-app.delete("/inscritos/:id", (req,res)=>{
+app.delete("/inscritos/:id", (req, res) => {
 
     const id = Number(req.params.id);
-
 
     inscritos = inscritos.filter(
         jogador => jogador.id !== id
     );
 
-
     salvarInscritos();
 
-
     res.json({
-        sucesso:true
+        sucesso: true
     });
 
 });
 
-
 // Salvar chave
-app.post("/salvar-chave", (req,res)=>{
-
+app.post("/salvar-chave", (req, res) => {
 
     fs.writeFileSync(
         "chave.json",
-        JSON.stringify(req.body,null,2)
+        JSON.stringify(req.body, null, 2)
     );
 
-
     res.json({
-        sucesso:true
+        sucesso: true
     });
-
 
 });
 
-
 // Carregar chave
-app.get("/chave",(req,res)=>{
+app.get("/chave", (req, res) => {
 
-
-    if(fs.existsSync("chave.json")){
-
+    if (fs.existsSync("chave.json")) {
 
         let chave = JSON.parse(
             fs.readFileSync("chave.json")
         );
 
-
         res.json(chave);
 
-
-    }else{
-
+    } else {
 
         res.json([]);
 
-
     }
-
 
 });
 
-
 // IMPORTANTE PARA O RENDER
-app.listen(process.env.PORT || 3000, ()=>{
+app.listen(process.env.PORT || 3000, () => {
 
-    console.log(
-        "Servidor rodando!"
-    );
+    console.log("Servidor rodando!");
 
 });

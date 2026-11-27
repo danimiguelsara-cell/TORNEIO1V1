@@ -1,18 +1,42 @@
 const formulario = document.getElementById("formulario");
 
-// Verifica se este navegador já fez uma inscrição
-if (localStorage.getItem("jaInscrito") === "true") {
+async function verificarInscricao() {
 
-    document.getElementById("mensagem").innerHTML =
-    "❌ Inscrição ja efetuada.";
+    const id = localStorage.getItem("idInscricao");
 
-    const botao = formulario.querySelector('button[type="submit"]') || formulario.querySelector("button");
+    if (!id) return;
 
-    if (botao) {
-        botao.disabled = true;
+    try {
+
+        const resposta = await fetch("/inscritos");
+        const inscritos = await resposta.json();
+
+        const existe = inscritos.find(j => j.id == id);
+
+        if (existe) {
+
+            document.getElementById("mensagem").innerHTML =
+            "❌ Este navegador já realizou uma inscrição.";
+
+            const botao = formulario.querySelector("button");
+
+            if (botao) botao.disabled = true;
+
+        } else {
+
+            localStorage.removeItem("idInscricao");
+
+        }
+
+    } catch (erro) {
+
+        console.log(erro);
+
     }
 
 }
+
+verificarInscricao();
 
 formulario.addEventListener("submit", async function(e) {
 
@@ -25,33 +49,37 @@ formulario.addEventListener("submit", async function(e) {
     try {
 
         const resposta = await fetch("/inscricao", {
+
             method: "POST",
+
             headers: {
+
                 "Content-Type": "application/json"
+
             },
+
             body: JSON.stringify({
-                apelido: apelido,
-                discord: discord,
-                jogo: jogo
+
+                apelido,
+                discord,
+                jogo
+
             })
+
         });
 
         const dados = await resposta.json();
 
-        // Marca este navegador como já inscrito
-        localStorage.setItem("jaInscrito", "true");
+        localStorage.setItem("idInscricao", dados.id);
 
         document.getElementById("mensagem").innerHTML =
         "✅ Inscrição enviada com sucesso!";
 
-        // Desativa o botão após a inscrição
-        const botao = formulario.querySelector('button[type="submit"]') || formulario.querySelector("button");
-
-        if (botao) {
-            botao.disabled = true;
-        }
-
         formulario.reset();
+
+        const botao = formulario.querySelector("button");
+
+        if (botao) botao.disabled = true;
 
     } catch (erro) {
 
